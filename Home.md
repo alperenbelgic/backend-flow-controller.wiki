@@ -1,18 +1,20 @@
 backup:
 
-backend-flow-controller
-
+# backend-flow-controller
 backend flow controller (bfc)
 
-Motivation
+## Motivation
+- ability to design or view the application flow with a human readable way
+- to have full control over the rest of the iceberg
+- separating the API from UI ( or any other consumer )
 
-ability to design or view the application flow with a human readable way
-to have full control over the rest of the iceberg
-separating the API from UI ( or any other consumer )
-Some Pseudo Tests:
 
-Test 1: Send an event to the flow and flow changes its state.
+## Some Pseudo Tests:
 
+
+
+#### Test 1: Send an event to the flow and flow changes its state.
+```
 
 var flowDefinition = new FlowDefinition()
 {
@@ -23,32 +25,34 @@ var flowDefinition = new FlowDefinition()
       Name = "State1",
       Events = new List<Event>()
       {
-        new Event()
-        {
-            Name = "Event1",
-            DestinationState = "State2"
-        }
+		new Event()
+		{
+			Name = "Event1",
+			DestinationState = "State2"
+		}
       }
     },
-    new State()
-    {
-        Name = "State2"
-    }
+	new State()
+	{
+		Name = "State2"
+	}
   }
 };
 
 var flowInstance = new FlowInstance()
 {
-    CurrentState = "State1",
-    FlowDefinition = flowDefinition
+ 	CurrentState = "State1",
+	FlowDefinition = flowDefinition
 };
 
 var result = flowInstance.SendEvent("Event1");
 
 Assert.IsTrue(result.Suceeded);
 Assert.IsEqual(flowInstance.CurrentState, "State2");
-Test 2: Send an event to the flow and flow triggers an action (which is defined in flow definition)
+```
 
+#### Test 2: Send an event to the flow and flow triggers an action (which is defined in flow definition)
+ ```
 var mockAction = new Mock<IAction>();
 
 
@@ -63,8 +67,8 @@ var flowDefinition = new FlowDefinition()
       {
         Name = "Event1",
         Actions = new List<Action>()
-        {   
-            mockAction.Object
+        {	
+        	mockAction.Object
         }
       }
     }    
@@ -73,25 +77,27 @@ var flowDefinition = new FlowDefinition()
 
 var flowInstance = new FlowInstance()
 {
-    CurrentState = "State1",
-    FlowDefinition = flowDefinition
+ 	CurrentState = "State1",
+	FlowDefinition = flowDefinition
 };
 
 var result = flowInstance.SendEvent("Event1");
 mockAction.Verify(action => action.Execute());
 
-Test x: Action can read flow data
+```
 
+#### Test x: Action can read flow data
+ ```
  public abstract class Action1 : IAction
  {
-    public string Data1 { get; set; }
-
-    public override void Execute() 
-    { 
-        // Data1 will be usable here
-    }
+ 	public string Data1 { get; set; }
+ 
+ 	public override void Execute() 
+	{ 
+		// Data1 will be usable here
+	}
  }
-
+ 
 var mockAction = new Mock<Action1>();
 
 dynamic flowData = new ExpandoObject();
@@ -108,8 +114,8 @@ var flowDefinition = new FlowDefinition()
       {
         Name = "Event1",
         Actions = new List<Action>()
-        {   
-            mockAction.Object
+        {	
+        	mockAction.Object
         }
       }
     }    
@@ -118,26 +124,28 @@ var flowDefinition = new FlowDefinition()
 
 var flowInstance = new FlowInstance()
 {
-    CurrentState = "State1",
-    FlowDefinition = flowDefinition,
-    FlowData = flowData
+ 	CurrentState = "State1",
+	FlowDefinition = flowDefinition,
+	FlowData = flowData
 };
 
 var result = flowInstance.SendEvent("Event1");
 Assert.IsTrue(result.IsSuccessful);
 Assert.IsEqual("hello", mockAction.Object.Data1);
-Test x: Action can change flow data
+```
 
+#### Test x: Action can change flow data
+ ```
  public abstract class Action1 : IAction
  {
-    public string Data1 { get; set; }
-
-    public override void Execute() 
-    { 
-        this.Data1 = "hi";
-    }
+ 	public string Data1 { get; set; }
+ 
+ 	public override void Execute() 
+	{ 
+		this.Data1 = "hi";
+	}
  }
-
+ 
 var mockAction = new Mock<Action1>();
 
 dynamic flowData = new ExpandoObject();
@@ -154,8 +162,8 @@ var flowDefinition = new FlowDefinition()
       {
         Name = "Event1",
         Actions = new List<Action>()
-        {   
-            mockAction.Object
+        {	
+        	mockAction.Object
         }
       }
     }    
@@ -164,26 +172,28 @@ var flowDefinition = new FlowDefinition()
 
 var flowInstance = new FlowInstance()
 {
-    CurrentState = "State1",
-    FlowDefinition = flowDefinition,
-    FlowData = flowData
+ 	CurrentState = "State1",
+	FlowDefinition = flowDefinition,
+	FlowData = flowData
 };
 
 var result = flowInstance.SendEvent("Event1");
 Assert.IsTrue(result.IsSuccessful);
 Assert.IsEqual("hi", flowData1.Data1);
-Test x: Action can add flow data
+```
 
+#### Test x: Action can add flow data
+ ```
  public abstract class Action1 : IAction
  {
-    public string Data1 { get; set; }
-
-    public override void Execute() 
-    { 
-        this.Data1 = "hi";
-    }
+ 	public string Data1 { get; set; }
+ 
+ 	public override void Execute() 
+	{ 
+		this.Data1 = "hi";
+	}
  }
-
+ 
 var mockAction = new Mock<Action1>();
 
 dynamic flowData = new ExpandoObject();
@@ -199,8 +209,8 @@ var flowDefinition = new FlowDefinition()
       {
         Name = "Event1",
         Actions = new List<Action>()
-        {   
-            mockAction.Object
+        {	
+        	mockAction.Object
         }
       }
     }    
@@ -209,62 +219,65 @@ var flowDefinition = new FlowDefinition()
 
 var flowInstance = new FlowInstance()
 {
-    CurrentState = "State1",
-    FlowDefinition = flowDefinition,
-    FlowData = flowData
+ 	CurrentState = "State1",
+	FlowDefinition = flowDefinition,
+	FlowData = flowData
 };
 
 var result = flowInstance.SendEvent("Event1");
 Assert.IsTrue(result.IsSuccessful);
 Assert.IsEqual("hi", flowData1.Data1);
-Test x: Arrived to state actions
+```
 
-Test x: Conditional self event trigger when arrived to state or another state type like: decision state
+#### Test x: Arrived to state actions
 
-Test x: Action throws exception, roll back?, result?
+#### Test x: Conditional self event trigger when arrived to state or another state type like: decision state
 
-Test x: Events and actions logs created?
+#### Test x: Action throws exception, roll back?, result?
 
-Test x: Validations: Proper state name? Next state's name exists?
+#### Test x: Events and actions logs created?
 
-Json.Net PoC, move it later:
+#### Test x: Validations: Proper state name? Next state's name exists?
 
+#### Json.Net PoC, move it later:
+```
 using System;
 using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;                  
+using Newtonsoft.Json;					
 
 public class Program
 {
-    public static void Main()
-    {
-        string json = @"{ ""A"" : ""alperen "", ""D"" : 3 }";       
-        dynamic a = JObject.Parse(json);        
-        dynamic b = new JObject();      
-        b.A = "ads;fadsf";
-        b.C = "hodor";      
-        a.Merge(b, new JsonMergeSettings { MergeArrayHandling = MergeArrayHandling.Concat });   
-
-        Console.WriteLine(a.ToString());
-
-        var x = a.ToObject<asdf>();
-
-        Console.WriteLine(x.A);
-        Console.WriteLine(x.D);
-
-        a.D = 5;
-
-        x.D = 7;
-
-        JsonConvert.PopulateObject(a.ToString(), x);
-
-
-        Console.WriteLine(x.D);
-    }
+	public static void Main()
+	{
+		string json = @"{ ""A"" : ""alperen "", ""D"" : 3 }";		
+		dynamic a = JObject.Parse(json);		
+		dynamic b = new JObject();		
+		b.A = "ads;fadsf";
+		b.C = "hodor";		
+		a.Merge(b, new JsonMergeSettings { MergeArrayHandling = MergeArrayHandling.Concat });	
+		
+		Console.WriteLine(a.ToString());
+		
+		var x = a.ToObject<asdf>();
+		
+		Console.WriteLine(x.A);
+		Console.WriteLine(x.D);
+		
+		a.D = 5;
+		
+		x.D = 7;
+		
+		JsonConvert.PopulateObject(a.ToString(), x);
+		
+		
+		Console.WriteLine(x.D);
+	}
 }
 
 public class asdf{
 
-    public string A;
-    public int D;
+	public string A;
+	public int D;
 
 }
+```
